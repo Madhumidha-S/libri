@@ -1,36 +1,49 @@
-import { createContext, useContext, useState, useCallback } from 'react';
-import api from '../api/axios';
+import { createContext, useContext, useState, useCallback } from "react";
+import api from "../api/axios";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user');
+    const saved = localStorage.getItem("user");
     return saved ? JSON.parse(saved) : null;
   });
 
   const login = useCallback(async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password });
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
+    const { data } = await api.post("/auth/login", { email, password });
+    // localStorage.setItem('token', data.token);
+    localStorage.setItem("token", data.accessToken);
+    localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
   }, []);
 
   const signup = useCallback(async (name, email, password) => {
-    const { data } = await api.post('/auth/signup', { name, email, password });
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
+    const { data } = await api.post("/auth/signup", { name, email, password });
+    // localStorage.setItem('token', data.token);
+    localStorage.setItem("token", data.accessToken);
+    localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+  //   const logout = useCallback(() => {
+  //     localStorage.removeItem('token');
+  //     localStorage.removeItem('user');
+  //     setUser(null);
+  //   }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch (_) {
+      // Ignore if logout request fails
+    }
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setUser(null);
   }, []);
-
   return (
     <AuthContext.Provider value={{ user, login, signup, logout }}>
       {children}
@@ -40,6 +53,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be inside AuthProvider');
+  if (!ctx) throw new Error("useAuth must be inside AuthProvider");
   return ctx;
 }

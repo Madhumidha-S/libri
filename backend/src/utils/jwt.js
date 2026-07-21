@@ -1,13 +1,42 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
-const SECRET = process.env.JWT_SECRET;
-
-function signToken(payload) {
-  return jwt.sign(payload, SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
+function signAccessToken(payload) {
+    return jwt.sign(
+        payload,
+        process.env.ACCESS_TOKEN_SECRET,
+        {
+            expiresIn: process.env.ACCESS_TOKEN_EXPIRES || "15m"
+        }
+    );
 }
 
-function verifyToken(token) {
-  return jwt.verify(token, SECRET);
+function verifyAccessToken(token) {
+    return jwt.verify(
+        token,
+        process.env.ACCESS_TOKEN_SECRET
+    );
 }
 
-module.exports = { signToken, verifyToken };
+function signRefreshToken(payload) {
+    return jwt.sign(
+        payload,
+        process.env.REFRESH_TOKEN_SECRET,
+        {
+            expiresIn: process.env.REFRESH_TOKEN_EXPIRES || "7d"
+        }
+    );
+}
+
+function verifyRefreshToken(token) {
+    return jwt.verify(
+        token,
+        process.env.REFRESH_TOKEN_SECRET
+    );
+}
+
+module.exports = {
+    signAccessToken,
+    verifyAccessToken,
+    signRefreshToken,
+    verifyRefreshToken
+};

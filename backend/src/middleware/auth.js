@@ -1,4 +1,5 @@
-const { verifyToken } = require('../utils/jwt');
+// const { verifyToken } = require('../utils/jwt');
+const { verifyAccessToken } = require("../utils/jwt");
 const pool = require('../config/db');
 
 async function requireAuth(req, res, next) {
@@ -12,7 +13,8 @@ async function requireAuth(req, res, next) {
 
     let decoded;
     try {
-      decoded = verifyToken(token);
+      decoded = verifyAccessToken(token);
+      // decoded = verifyToken(token);
     } catch {
       return res.status(401).json({ error: 'Invalid or expired token' });
     }
